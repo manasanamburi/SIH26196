@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <title>Hospital Queue Predictor</title>
+
+    <link
+        rel="stylesheet"
+        href="style.css">
+
+</head>
+
+
+<body>
+
+<div class="container">
+
+
+    <!-- ================================= -->
+    <!-- HEADER -->
+    <!-- ================================= -->
+
+    <header>
+
+        <h1>
+            🏥 Hospital Queue Predictor
+        </h1>
+
+        <p>
+            Predict • Plan • Reduce Waiting
+        </p>
+
+    </header>
+
+
+
+    <!-- ================================= -->
+    <!-- ROLE SELECTION -->
+    <!-- ================================= -->
+
+    <section
+        id="role-selection"
+        class="card">
+
+        <h2>
+            Welcome
+        </h2>
+
+        <p>
+            Please select how you want to use the system.
+        </p>
+
+
+        <div class="role-buttons">
+
+            <button
+                onclick="selectPatient()"
+                class="primary-button">
+
+                👤 Continue as Patient
+
+            </button>
+
+
+            <button
+                onclick="selectStaff()"
+                class="secondary-button">
+
+                🏥 Continue as Hospital Staff
+
+            </button>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- ================================= -->
+    <!-- PATIENT SECTION -->
+    <!-- ================================= -->
+
+    <section
+        id="patient-section"
+        class="card hidden">
+
+
+        <button
+            onclick="goBack()"
+            class="back-button">
+
+            ← Back
+
+        </button>
+
+
+        <h2>
+            👤 Check Your Waiting Time
+        </h2>
+
+
+        <p>
+            Get an AI-based estimate of your hospital waiting time.
+        </p>
+
+
+
+        <!-- Department -->
+
+        <label for="patient-department">
+
+            Hospital Department
+
+        </label>
+
+
+        <select id="patient-department">
+
+            <option value="General Medicine">
+                General Medicine
+            </option>
+
+            <option value="Cardiology">
+                Cardiology
+            </option>
+
+            <option value="Orthopedics">
+                Orthopedics
+            </option>
+
+            <option value="Pediatrics">
+                Pediatrics
+            </option>
+
+            <option value="Dermatology">
+                Dermatology
+            </option>
+
+        </select>
+
+
+
+        <!-- Visit Time -->
+
+        <label for="patient-hour">
+
+            Visit Time
+
+        </label>
+
+
+        <input
+            type="number"
+            id="patient-hour"
+            min="8"
+            max="19"
+            value="10"
+            placeholder="Example: 10">
+
+
+        <p class="help-text">
+
+            Enter the hour between 8 and 19.
+            Example: 10 means 10 AM.
+
+        </p>
+
+
+
+        <!-- Prediction Button -->
+
+        <button
+            onclick="checkWaitingTime()"
+            class="primary-button">
+
+            🕐 Check Waiting Time
+
+        </button>
+
+
+
+        <!-- Prediction Result -->
+
+        <div
+            id="prediction-result"
+            class="prediction-box hidden">
+
+
+            <h2>
+
+                🕐 Estimated Waiting Time
+
+            </h2>
+
+
+            <div
+                id="waiting-time"
+                class="waiting-time">
+
+                -- minutes
+
+            </div>
+
+
+            <div
+                id="queue-status"
+                class="queue-status">
+
+                --
+
+            </div>
+
+
+            <p>
+
+                ℹ️ This is an AI-based estimate.
+                Actual waiting time may vary depending
+                on emergencies and hospital conditions.
+
+            </p>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- ================================= -->
+    <!-- STAFF DASHBOARD -->
+    <!-- ================================= -->
+
+    <section
+        id="staff-section"
+        class="card hidden">
+
+
+        <button
+            onclick="goBack()"
+            class="back-button">
+
+            ← Back
+
+        </button>
+
+
+        <h2>
+
+            🏥 Hospital Staff Dashboard
+
+        </h2>
+
+
+        <p>
+
+            Update the current hospital queue information.
+
+        </p>
+
+
+
+        <!-- ================================= -->
+        <!-- STAFF INPUT -->
+        <!-- ================================= -->
+
+
+        <label for="staff-department">
+
+            Department
+
+        </label>
+
+
+        <select id="staff-department">
+
+            <option value="General Medicine">
+                General Medicine
+            </option>
+
+            <option value="Cardiology">
+                Cardiology
+            </option>
+
+            <option value="Orthopedics">
+                Orthopedics
+            </option>
+
+            <option value="Pediatrics">
+                Pediatrics
+            </option>
+
+            <option value="Dermatology">
+                Dermatology
+            </option>
+
+        </select>
+
+
+
+        <!-- Patients -->
+
+        <label for="patients-waiting">
+
+            👥 Patients Currently Waiting
+
+        </label>
+
+
+        <input
+            type="number"
+            id="patients-waiting"
+            min="0"
+            value="20">
+
+
+
+        <!-- Doctors -->
+
+        <label for="doctors-available">
+
+            👨‍⚕️ Doctors Available
+
+        </label>
+
+
+        <input
+            type="number"
+            id="doctors-available"
+            min="0"
+            value="2">
+
+
+
+        <!-- Emergency -->
+
+        <label for="emergency-cases">
+
+            🚨 Emergency Cases
+
+        </label>
+
+
+        <input
+            type="number"
+            id="emergency-cases"
+            min="0"
+            value="1">
+
+
+
+        <!-- Consultation -->
+
+        <label for="consultation-time">
+
+            🕐 Average Consultation Time (minutes)
+
+        </label>
+
+
+        <input
+            type="number"
+            id="consultation-time"
+            min="1"
+            value="10">
+
+
+
+        <!-- Update -->
+
+        <button
+            onclick="updateQueue()"
+            class="primary-button">
+
+            🔄 Update Queue Information
+
+        </button>
+
+
+
+        <!-- Success Message -->
+
+        <div
+            id="update-message"
+            class="success-box hidden">
+
+            ✅ Queue information updated successfully!
+
+        </div>
+
+
+
+        <!-- ================================= -->
+        <!-- HOSPITAL QUEUE OVERVIEW -->
+        <!-- ================================= -->
+
+        <div class="queue-overview">
+
+
+            <h2>
+
+                📊 Hospital Queue Overview
+
+            </h2>
+
+
+            <p>
+
+                Live queue information and
+                AI-predicted waiting times by department.
+
+            </p>
+
+
+
+            <!-- Refresh Button -->
+
+            <button
+                onclick="loadAllQueues()"
+                class="secondary-button">
+
+                🔄 Refresh Queue Information
+
+            </button>
+
+
+
+            <!-- ================================= -->
+            <!-- QUEUE DASHBOARD -->
+            <!-- ================================= -->
+
+            <div
+                id="queue-dashboard"
+                class="queue-dashboard">
+
+                <div class="dashboard-loading">
+
+                    🔄 Loading hospital queue information...
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+
+    </section>
+
+
+
+    <!-- ================================= -->
+    <!-- FOOTER -->
+    <!-- ================================= -->
+
+    <footer>
+
+        <p>
+
+            AI-powered Hospital Queue Prediction System
+
+        </p>
+
+
+        
+
+    </footer>
+
+
+</div>
+
+
+
+<!-- ================================= -->
+<!-- JAVASCRIPT -->
+<!-- ================================= -->
+
+<script src="script.js"></script>
+
+
+</body>
+
+</html>
