@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Staff Sign Up - Hospital Queue Predictor</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="auth-container">
+
+    <div class="auth-box">
+
+        <div class="auth-icon">
+            🏥
+        </div>
+
+        <h1>
+            🏥 Hospital Queue Predictor
+        </h1>
+
+        <h2>
+            Staff Sign Up
+        </h2>
+
+        <p>
+            Create your hospital staff account.
+        </p>
+
+
+        <form onsubmit="signupStaff(event)">
+
+            <label for="staff-name">
+                Full Name
+            </label>
+
+            <input
+                type="text"
+                id="staff-name"
+                placeholder="Enter your full name"
+                required>
+
+
+            <label for="staff-email">
+                Email Address
+            </label>
+
+            <input
+                type="email"
+                id="staff-email"
+                placeholder="Enter your email"
+                required>
+
+
+            <label for="staff-password">
+                Password
+            </label>
+
+            <input
+                type="password"
+                id="staff-password"
+                placeholder="Create password"
+                required>
+
+
+            <button type="submit">
+                📝 Create Staff Account
+            </button>
+
+        </form>
+
+
+        <p class="switch">
+
+            Already have an account?
+
+            <a href="staff-login.html">
+                Sign In
+            </a>
+
+        </p>
+
+
+        <a href="index.html" class="back">
+            ← Back to Home
+        </a>
+
+    </div>
+
+</div>
+
+
+<script>
+
+function signupStaff(event) {
+
+    event.preventDefault();
+
+
+    const name =
+        document.getElementById(
+            "staff-name"
+        ).value.trim();
+
+
+    const email =
+        document.getElementById(
+            "staff-email"
+        ).value.trim();
+
+
+    const password =
+        document.getElementById(
+            "staff-password"
+        ).value;
+
+
+    if (
+        name === "" ||
+        email === "" ||
+        password === ""
+    ) {
+
+        alert("Please fill all fields.");
+
+        return;
+    }
+
+
+    const existingStaff =
+        localStorage.getItem(
+            "staffUser"
+        );
+
+
+    if (existingStaff) {
+
+        const staff =
+            JSON.parse(existingStaff);
+
+
+        if (
+            staff.email.toLowerCase() ===
+            email.toLowerCase()
+        ) {
+
+            alert(
+                "An account with this email already exists."
+            );
+
+            return;
+        }
+    }
+
+
+    const staffUser = {
+
+        name: name,
+
+        email: email,
+
+        password: password
+
+    };
+
+
+    localStorage.setItem(
+        "staffUser",
+        JSON.stringify(staffUser)
+    );
+
+
+    alert(
+        "Staff account created successfully! Please sign in."
+    );
+
+
+    window.location.href =
+        "staff-login.html";
+
+}
+
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Patient Sign Up - Hospital Queue Predictor</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<div class="auth-container">
+
+    <div class="auth-box">
+
+        <div class="auth-icon">
+            👤
+        </div>
+
+        <h1>
+            🏥 Hospital Queue Predictor
+        </h1>
+
+        <h2>
+            Patient Sign Up
+        </h2>
+
+        <p>
+            Create your patient account.
+        </p>
+
+
+        <form onsubmit="signupPatient(event)">
+
+            <label>
+                Full Name
+            </label>
+
+            <input
+                type="text"
+                id="signup-name"
+                placeholder="Enter your full name"
+                required>
+
+
+            <label>
+                Email Address
+            </label>
+
+            <input
+                type="email"
+                id="signup-email"
+                placeholder="Enter your email"
+                required>
+
+
+            <label>
+                Password
+            </label>
+
+            <input
+                type="password"
+                id="signup-password"
+                placeholder="Create password"
+                required>
+
+
+            <button type="submit">
+
+                📝 Create Account
+
+            </button>
+
+        </form>
+
+
+        <p class="switch">
+
+            Already have an account?
+
+            <a href="patient-login.html">
+                Sign In
+            </a>
+
+        </p>
+
+
+        <a href="index.html" class="back">
+
+            ← Back to Home
+
+        </a>
+
+    </div>
+
+</div>
+
+
+<script>
+
+function signupPatient(event) {
+
+    event.preventDefault();
+
+
+    const name =
+        document.getElementById(
+            "signup-name"
+        ).value.trim();
+
+
+    const email =
+        document.getElementById(
+            "signup-email"
+        ).value.trim();
+
+
+    const password =
+        document.getElementById(
+            "signup-password"
+        ).value;
+
+
+    if (
+        name === "" ||
+        email === "" ||
+        password === ""
+    ) {
+
+        alert(
+            "Please fill all fields."
+        );
+
+        return;
+
+    }
+
+
+    // Check if account already exists
+
+    const existingUser =
+        localStorage.getItem(
+            "patientUser"
+        );
+
+
+    if (existingUser) {
+
+        const user =
+            JSON.parse(existingUser);
+
+
+        if (
+            user.email.toLowerCase() ===
+            email.toLowerCase()
+        ) {
+
+            alert(
+                "An account with this email already exists."
+            );
+
+            return;
+
+        }
+
+    }
+
+
+    // Save patient account
+
+    const patientUser = {
+
+        name: name,
+
+        email: email,
+
+        password: password
+
+    };
+
+
+    localStorage.setItem(
+        "patientUser",
+        JSON.stringify(patientUser)
+    );
+
+
+    alert(
+        "Patient account created successfully! Please sign in."
+    );
+
+
+    // Go to login
+
+    window.location.href =
+        "patient-login.html";
+
+}
+
+</script>
+
+</body>
+
+</html>

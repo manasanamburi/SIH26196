@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Patient Dashboard - Hospital Queue Predictor</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HEADER -->
+
+    <header>
+
+        <h1>
+            🏥 Hospital Queue Predictor
+        </h1>
+
+        <p>
+            Predict • Plan • Reduce Waiting
+        </p>
+
+    </header>
+
+
+    <!-- PATIENT DASHBOARD -->
+
+    <section class="card">
+
+        <button
+            onclick="logoutPatient()"
+            class="back-button">
+
+            🚪 Logout
+
+        </button>
+
+
+        <h2>
+            👤 Patient Dashboard
+        </h2>
+
+        <p>
+            Check the estimated waiting time for your hospital visit.
+        </p>
+
+
+        <!-- DEPARTMENT -->
+
+        <label for="patient-department">
+
+            🏥 Hospital Department
+
+        </label>
+
+        <select id="patient-department">
+
+            <option value="General Medicine">
+                General Medicine
+            </option>
+
+            <option value="Cardiology">
+                Cardiology
+            </option>
+
+            <option value="Orthopedics">
+                Orthopedics
+            </option>
+
+            <option value="Pediatrics">
+                Pediatrics
+            </option>
+
+            <option value="Dermatology">
+                Dermatology
+            </option>
+
+        </select>
+
+
+        <!-- VISIT TIME -->
+
+        <label for="patient-hour">
+
+            🕐 Visit Time
+
+        </label>
+
+        <input
+            type="number"
+            id="patient-hour"
+            min="8"
+            max="19"
+            value="10"
+            placeholder="Example: 10">
+
+
+        <p class="help-text">
+
+            Enter the hour between 8 and 19.
+            Example: 10 means 10 AM.
+
+        </p>
+
+
+        <!-- PREDICT BUTTON -->
+
+        <button
+            onclick="checkWaitingTime()"
+            class="primary-button">
+
+            🕐 Check Waiting Time
+
+        </button>
+
+
+        <!-- RESULT -->
+
+        <div
+            id="prediction-result"
+            class="prediction-box hidden">
+
+
+            <h2>
+                🕐 Estimated Waiting Time
+            </h2>
+
+
+            <div
+                id="waiting-time"
+                class="waiting-time">
+
+                -- minutes
+
+            </div>
+
+
+            <div
+                id="queue-status"
+                class="queue-status">
+
+                --
+
+            </div>
+
+
+            <hr>
+
+
+            <h3>
+                📊 Current Queue Information
+            </h3>
+
+
+            <p>
+                👥 Patients Waiting:
+                <strong id="patients-waiting">
+                    --
+                </strong>
+            </p>
+
+
+            <p>
+                👨‍⚕️ Doctors Available:
+                <strong id="doctors-available">
+                    --
+                </strong>
+            </p>
+
+
+            <p>
+                🚨 Emergency Cases:
+                <strong id="emergency-cases">
+                    --
+                </strong>
+            </p>
+
+
+            <p class="help-text">
+
+                ℹ️ This is an AI-based estimate.
+                Actual waiting time may vary depending
+                on emergencies and hospital conditions.
+
+            </p>
+
+        </div>
+
+
+        <!-- ERROR -->
+
+        <div
+            id="error-message"
+            class="success-box hidden">
+
+        </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        <p>
+            AI-powered Hospital Queue Prediction System
+        </p>
+
+        <p>
+            Smart India Hackathon Project
+        </p>
+
+    </footer>
+
+</div>
+
+
+<script>
+
+async function checkWaitingTime() {
+
+    const department =
+        document.getElementById(
+            "patient-department"
+        ).value;
+
+
+    const hour =
+        parseInt(
+            document.getElementById(
+                "patient-hour"
+            ).value
+        );
+
+
+    if (
+        isNaN(hour) ||
+        hour < 8 ||
+        hour > 19
+    ) {
+
+        alert(
+            "Please enter a valid hour between 8 and 19."
+        );
+
+        return;
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                "http://127.0.0.1:8000/predict",
+                {
+
+                    method: "POST",
+
+                    headers: {
+
+                        "Content-Type":
+                            "application/json"
+
+                    },
+
+                    body: JSON.stringify({
+
+                        day_of_week:
+                            "Monday",
+
+                        hour:
+                            hour,
+
+                        department:
+                            department
+
+                    })
+
+                }
+            );
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Prediction request failed."
+            );
+
+        }
+
+
+        const result =
+            await response.json();
+
+
+        console.log(
+            "Prediction:",
+            result
+        );
+
+
+        // WAITING TIME
+
+        const waitingTime =
+            Math.round(
+                result.predicted_waiting_time
+            );
+
+
+        document
+            .getElementById(
+                "waiting-time"
+            )
+            .textContent =
+                waitingTime + " minutes";
+
+
+        // QUEUE STATUS
+
+        const status =
+            result.queue_status;
+
+
+        let statusText;
+
+
+        if (status === "LOW") {
+
+            statusText =
+                "🟢 LOW QUEUE";
+
+        }
+
+        else if (status === "MODERATE") {
+
+            statusText =
+                "🟡 MODERATE QUEUE";
+
+        }
+
+        else {
+
+            statusText =
+                "🔴 HIGH QUEUE";
+
+        }
+
+
+        document
+            .getElementById(
+                "queue-status"
+            )
+            .textContent =
+                statusText;
+
+
+        // QUEUE DETAILS
+
+        document
+            .getElementById(
+                "patients-waiting"
+            )
+            .textContent =
+                result.patients_waiting;
+
+
+        document
+            .getElementById(
+                "doctors-available"
+            )
+            .textContent =
+                result.doctors_available;
+
+
+        document
+            .getElementById(
+                "emergency-cases"
+            )
+            .textContent =
+                result.emergency_cases;
+
+
+        // SHOW RESULT
+
+        document
+            .getElementById(
+                "prediction-result"
+            )
+            .classList.remove("hidden");
+
+    }
+
+
+    catch (error) {
+
+        console.error(
+            "Prediction error:",
+            error
+        );
+
+
+        alert(
+            "Unable to connect to the prediction server.\n\n" +
+            "Please make sure FastAPI is running."
+        );
+
+    }
+
+}
+
+
+function logoutPatient() {
+
+    localStorage.removeItem(
+        "loggedIn"
+    );
+
+    localStorage.removeItem(
+        "patientEmail"
+    );
+
+
+    window.location.href =
+        "patient-login.html";
+
+}
+
+</script>
+
+
+</body>
+
+</html>

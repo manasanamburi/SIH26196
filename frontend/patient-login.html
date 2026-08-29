@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <title>Patient Sign In - Hospital Queue Predictor</title>
+
+    <link
+        rel="stylesheet"
+        href="style.css">
+
+</head>
+
+
+<body>
+
+
+<div class="auth-container">
+
+
+    <div class="auth-box">
+
+
+        <!-- ICON -->
+
+        <div class="auth-icon">
+            👤
+        </div>
+
+
+        <!-- TITLE -->
+
+        <h1>
+            🏥 Hospital Queue Predictor
+        </h1>
+
+
+        <h2>
+            Patient Sign In
+        </h2>
+
+
+        <p>
+            Sign in to check your hospital
+            queue and predicted waiting time.
+        </p>
+
+
+
+        <!-- LOGIN FORM -->
+
+        <form onsubmit="loginPatient(event)">
+
+
+            <!-- EMAIL -->
+
+            <label for="email">
+                Email Address
+            </label>
+
+
+            <input
+                type="email"
+                id="email"
+                placeholder="Enter your email"
+                required
+            >
+
+
+
+            <!-- PASSWORD -->
+
+            <label for="password">
+                Password
+            </label>
+
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Enter your password"
+                required
+            >
+
+
+
+            <!-- LOGIN BUTTON -->
+
+            <button type="submit">
+
+                🔐 Sign In
+
+            </button>
+
+
+        </form>
+
+
+
+        <!-- MESSAGE -->
+
+        <p id="login-message"></p>
+
+
+
+        <!-- SIGNUP -->
+
+        <p class="switch">
+
+            Don't have an account?
+
+            <a href="patient-signup.html">
+
+                Sign Up
+
+            </a>
+
+        </p>
+
+
+
+        <!-- BACK -->
+
+        <a
+            href="index.html"
+            class="back">
+
+            ← Back to Home
+
+        </a>
+
+
+    </div>
+
+
+</div>
+
+
+
+<script>
+
+
+async function loginPatient(event) {
+
+
+    // Stop normal form submission
+
+    event.preventDefault();
+
+
+
+    // Get email
+
+    const email =
+        document.getElementById("email")
+        .value
+        .trim();
+
+
+
+    // Get password
+
+    const password =
+        document.getElementById("password")
+        .value;
+
+
+
+    // Message area
+
+    const message =
+        document.getElementById("login-message");
+
+
+
+    message.innerText =
+        "🔄 Signing in...";
+
+
+
+    try {
+
+
+        // Send login request to FastAPI
+
+        const response = await fetch(
+
+            "http://127.0.0.1:8000/login",
+
+            {
+
+                method: "POST",
+
+                headers: {
+
+                    "Content-Type":
+                        "application/json"
+
+                },
+
+                body: JSON.stringify({
+
+                    email: email,
+
+                    password: password
+
+                })
+
+            }
+
+        );
+
+
+
+        // Convert response to JSON
+
+        const data =
+            await response.json();
+
+
+
+        console.log(data);
+
+
+
+        // Check login
+
+        if (!data.success) {
+
+
+            message.innerText =
+                "❌ " + data.message;
+
+
+            return;
+
+        }
+
+
+
+        // Check patient role
+
+        if (data.role !== "patient") {
+
+
+            message.innerText =
+                "❌ This is not a patient account.";
+
+
+            return;
+
+        }
+
+
+
+        // Save user information
+
+        localStorage.setItem(
+            "loggedIn",
+            "patient"
+        );
+
+
+        localStorage.setItem(
+            "userId",
+            data.user_id
+        );
+
+
+        localStorage.setItem(
+            "userName",
+            data.name
+        );
+
+
+        localStorage.setItem(
+            "userEmail",
+            data.email
+        );
+
+
+        localStorage.setItem(
+            "userRole",
+            data.role
+        );
+
+
+
+        // Success message
+
+        message.innerText =
+            "✅ Login successful!";
+
+
+
+        // Open dashboard
+
+        setTimeout(function() {
+
+            window.location.href =
+                "patient-dashboard.html";
+
+        }, 700);
+
+
+    }
+
+
+    catch (error) {
+
+
+        console.error(error);
+
+
+        message.innerText =
+            "❌ Cannot connect to FastAPI server.";
+
+
+    }
+
+}
+
+
+</script>
+
+
+</body>
+
+</html>

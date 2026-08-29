@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Staff Dashboard - Hospital Queue Predictor</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+
+        <h1>🏥 Hospital Queue Predictor</h1>
+
+        <p>Predict • Plan • Reduce Waiting</p>
+
+    </header>
+
+
+    <section class="card">
+
+        <button
+            onclick="logoutStaff()"
+            class="back-button">
+
+            🚪 Logout
+
+        </button>
+
+
+        <h2>
+            🏥 Hospital Staff Dashboard
+        </h2>
+
+        <p>
+            Update the current hospital queue information.
+        </p>
+
+
+        <!-- Department -->
+
+        <label for="staff-department">
+            Department
+        </label>
+
+        <select id="staff-department">
+
+            <option>General Medicine</option>
+            <option>Cardiology</option>
+            <option>Orthopedics</option>
+            <option>Pediatrics</option>
+            <option>Dermatology</option>
+
+        </select>
+
+
+        <!-- Patients -->
+
+        <label for="patients-waiting">
+            👥 Patients Currently Waiting
+        </label>
+
+        <input
+            type="number"
+            id="patients-waiting"
+            min="0"
+            value="20">
+
+
+        <!-- Doctors -->
+
+        <label for="doctors-available">
+            👨‍⚕️ Doctors Available
+        </label>
+
+        <input
+            type="number"
+            id="doctors-available"
+            min="0"
+            value="2">
+
+
+        <!-- Emergency -->
+
+        <label for="emergency-cases">
+            🚨 Emergency Cases
+        </label>
+
+        <input
+            type="number"
+            id="emergency-cases"
+            min="0"
+            value="1">
+
+
+        <!-- Consultation -->
+
+        <label for="consultation-time">
+            🕐 Average Consultation Time (minutes)
+        </label>
+
+        <input
+            type="number"
+            id="consultation-time"
+            min="1"
+            value="10">
+
+
+        <button
+            onclick="updateQueue()"
+            class="primary-button">
+
+            🔄 Update Queue Information
+
+        </button>
+
+
+        <div
+            id="update-message"
+            class="success-box hidden">
+
+            ✅ Queue information updated successfully!
+
+        </div>
+
+
+        <!-- Queue Overview -->
+
+        <div class="queue-overview">
+
+            <h2>
+                📊 Hospital Queue Overview
+            </h2>
+
+            <p>
+                Live queue information and
+                AI-predicted waiting times by department.
+            </p>
+
+
+            <button
+                onclick="loadAllQueues()"
+                class="secondary-button">
+
+                🔄 Refresh Queue Information
+
+            </button>
+
+
+            <div
+                id="queue-dashboard"
+                class="queue-dashboard">
+
+                <p>
+                    Loading queue information...
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <footer>
+
+        <p>
+            AI-powered Hospital Queue Prediction System
+        </p>
+
+        <p>
+            Smart India Hackathon Project
+        </p>
+
+    </footer>
+
+</div>
+
+
+<script src="script.js"></script>
+
+
+<script>
+
+async function updateQueue() {
+
+    const department =
+        document.getElementById("staff-department").value;
+
+    const patientsWaiting =
+        parseInt(
+            document.getElementById("patients-waiting").value
+        );
+
+    const doctorsAvailable =
+        parseInt(
+            document.getElementById("doctors-available").value
+        );
+
+    const emergencyCases =
+        parseInt(
+            document.getElementById("emergency-cases").value
+        );
+
+    const consultationTime =
+        parseInt(
+            document.getElementById("consultation-time").value
+        );
+
+
+    if (
+        isNaN(patientsWaiting) ||
+        isNaN(doctorsAvailable) ||
+        isNaN(emergencyCases) ||
+        isNaN(consultationTime)
+    ) {
+
+        alert("Please enter valid numbers.");
+
+        return;
+    }
+
+
+    try {
+
+        const response = await fetch(
+            "http://127.0.0.1:8000/update-queue",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+
+                    department: department,
+
+                    patients_waiting: patientsWaiting,
+
+                    doctors_available: doctorsAvailable,
+
+                    emergency_cases: emergencyCases,
+
+                    avg_consultation_time:
+                        consultationTime
+
+                })
+            }
+        );
+
+
+        if (!response.ok) {
+
+            throw new Error("Update failed");
+
+        }
+
+
+        document
+            .getElementById("update-message")
+            .classList.remove("hidden");
+
+
+        loadAllQueues();
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        alert(
+            "Unable to connect to FastAPI.\n\n" +
+            "Make sure FastAPI is running."
+        );
+
+    }
+
+}
+
+
+async function loadAllQueues() {
+
+    try {
+
+        const response = await fetch(
+            "http://127.0.0.1:8000/all-queues"
+        );
+
+
+        const result =
+            await response.json();
+
+
+        const dashboard =
+            document.getElementById(
+                "queue-dashboard"
+            );
+
+
+        dashboard.innerHTML = "";
+
+
+        let totalPatients = 0;
+        let totalDoctors = 0;
+        let totalEmergency = 0;
+
+
+        for (
+            const department in result.departments
+        ) {
+
+            const queue =
+                result.departments[department];
+
+
+            totalPatients +=
+                queue.patients_waiting;
+
+            totalDoctors +=
+                queue.doctors_available;
+
+            totalEmergency +=
+                queue.emergency_cases;
+
+
+            const card =
+                document.createElement("div");
+
+
+            card.className = "queue-card";
+
+
+            card.innerHTML = `
+
+                <h3>
+                    🏥 ${department}
+                </h3>
+
+                <p>
+                    👥 Patients Waiting:
+                    <strong>
+                        ${queue.patients_waiting}
+                    </strong>
+                </p>
+
+                <p>
+                    👨‍⚕️ Doctors Available:
+                    <strong>
+                        ${queue.doctors_available}
+                    </strong>
+                </p>
+
+                <p>
+                    🚨 Emergency Cases:
+                    <strong>
+                        ${queue.emergency_cases}
+                    </strong>
+                </p>
+
+                <p>
+                    🕐 Consultation Time:
+                    <strong>
+                        ${queue.avg_consultation_time}
+                        minutes
+                    </strong>
+                </p>
+
+            `;
+
+
+            dashboard.appendChild(card);
+
+        }
+
+
+        const summary =
+            document.createElement("div");
+
+
+        summary.className =
+            "queue-summary";
+
+
+        summary.innerHTML = `
+
+            <h3>📊 Hospital Summary</h3>
+
+            <p>
+                👥 Total Patients Waiting:
+                <strong>${totalPatients}</strong>
+            </p>
+
+            <p>
+                👨‍⚕️ Doctors Available:
+                <strong>${totalDoctors}</strong>
+            </p>
+
+            <p>
+                🚨 Emergency Cases:
+                <strong>${totalEmergency}</strong>
+            </p>
+
+        `;
+
+
+        dashboard.prepend(summary);
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        document.getElementById(
+            "queue-dashboard"
+        ).innerHTML = `
+
+            <p>
+                ❌ Unable to load queue information.
+            </p>
+
+        `;
+
+    }
+
+}
+
+
+function logoutStaff() {
+
+    localStorage.removeItem("loggedIn");
+
+    localStorage.removeItem("staffEmail");
+
+    window.location.href =
+        "staff-login.html";
+
+}
+
+
+window.onload = function() {
+
+    loadAllQueues();
+
+};
+
+</script>
+
+</body>
+
+</html>
